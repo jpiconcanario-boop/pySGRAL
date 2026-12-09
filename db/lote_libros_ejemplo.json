@@ -1,0 +1,57 @@
+[
+  {
+    "isbn": "978-1-259-87297-6",
+    "titulo": "Ingeniería del Software: Un enfoque práctico",
+    "anio_publicacion": 2021,
+    "edicion": "9na Edición",
+    "id_categoria": 1,
+    "id_editorial": 1,
+    "id_autor_principal": 1,
+    "cantidad_ejemplares": 3,
+    "ubicacion_estante": "EST-A1"
+  },
+  {
+    "isbn": "978-0-13-394303-0",
+    "titulo": "Software Engineering",
+    "anio_publicacion": 2016,
+    "edicion": "10ma Edición",
+    "id_categoria": 1,
+    "id_editorial": 2,
+    "id_autor_principal": 2,
+    "cantidad_ejemplares": 2,
+    "ubicacion_estante": "EST-A1"
+  },
+  {
+    "isbn": "978-0-201-63361-0",
+    "titulo": "Design Patterns: Elements of Reusable Object-Oriented Software",
+    "anio_publicacion": 1994,
+    "edicion": "1ra Edición",
+    "id_categoria": 2,
+    "id_editorial": 3,
+    "id_autor_principal": 3,
+    "cantidad_ejemplares": 2,
+    "ubicacion_estante": "EST-B2"
+  },
+  {
+    "isbn": "978-0-13-235088-4",
+    "titulo": "Clean Code: A Handbook of Agile Software Craftsmanship",
+    "anio_publicacion": 2008,
+    "edicion": "1ra Edición",
+    "id_categoria": 2,
+    "id_editorial": 2,
+    "id_autor_principal": 4,
+    "cantidad_ejemplares": 3,
+    "ubicacion_estante": "EST-B2"
+  },
+  {
+    "isbn": "978-0-13-475759-9",
+    "titulo": "Refactoring: Improving the Design of Existing Code",
+    "anio_publicacion": 2018,
+    "edicion": "2da Edición",
+    "id_categoria": 2,
+    "id_editorial": 3,
+    "id_autor_principal": 5,
+    "cantidad_ejemplares": 2,
+    "ubicacion_estante": "EST-B3"
+  }
+]
