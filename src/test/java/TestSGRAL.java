@@ -15,10 +15,13 @@ public class TestSGRAL {
         LibroNegocio libroNegocio = new LibroNegocio();
 
         // Lectura del JSON de ejemplo
-        File jsonEjemplo = new File("D:\\PROGRAMACION APLICACIONES DE ESCRITORIO\\PA\\lote_libros_ejemplo.json");
+        File jsonEjemplo = new File("D:\\PROGRAMACION APLICACIONES DE ESCRITORIO\\pySGRAL\\db\\lote_libros_ejemplo.json");
+        if (!jsonEjemplo.exists()) {
+            jsonEjemplo = new File("D:\\PROGRAMACION APLICACIONES DE ESCRITORIO\\PA\\lote_libros_ejemplo.json");
+        }
         ResultadoLoteLibro resOk = libroNegocio.auditarArchivoJson(jsonEjemplo);
-        verificar(resOk.getTotalLeidos() == 5, "Esperado totalLeidos=5");
-        verificar(resOk.getValidos().size() == 5, "Esperado validos=5");
+        verificar(resOk.getTotalLeidos() == 8, "Esperado totalLeidos=8");
+        verificar(resOk.getValidos().size() == 8, "Esperado validos=8");
         verificar(resOk.getErrores().isEmpty(), "No deben existir errores en el lote de ejemplo");
         verificar(resOk.esLoteAptoParaImportar(), "El lote de ejemplo debe ser apto");
 

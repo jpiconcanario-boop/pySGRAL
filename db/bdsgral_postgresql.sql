@@ -183,21 +183,30 @@ INSERT INTO parametro_sistema (clave, valor, tipo_dato, descripcion) VALUES
 ('MAX_OPERACIONES_ACTIVAS', '3', 'INTEGER', 'Número máximo de reservas y préstamos activos simultáneos por lector');
 
 INSERT INTO categoria (nombre, descripcion) VALUES
-('Ingeniería de Software', 'Análisis, diseño, pruebas y gestión de proyectos de software'),
-('Arquitectura y Patrones', 'Patrones de diseño GoF, principios SOLID y arquitectura limpia'),
-('Bases de Datos', 'Modelado relacional, SQL y motores transaccionales');
+('Ingeniería y Tecnología', 'Sistemas, computación, ingeniería civil y metodología de proyectos'),
+('Ciencias Básicas y Matemáticas', 'Cálculo, álgebra, física y química universitaria'),
+('Derecho y Ciencias Políticas', 'Derecho constitucional, civil, penal y teoría jurídica'),
+('Ciencias Económicas y Administración', 'Economía general, contabilidad, finanzas y gestión'),
+('Ciencias de la Salud', 'Anatomía, fisiología, medicina humana y enfermería'),
+('Literatura y Humanidades', 'Literatura universal y latinoamericana, historia y filosofía');
 
 INSERT INTO editorial (nombre, pais) VALUES
 ('McGraw-Hill', 'Estados Unidos'),
 ('Pearson Educación', 'Reino Unido'),
-('Addison-Wesley', 'Estados Unidos');
+('Cengage Learning', 'Estados Unidos'),
+('Editorial Médica Panamericana', 'España'),
+('Alfaguara', 'España'),
+('Fondo Editorial PUCP', 'Perú');
 
 INSERT INTO autor (nombres, apellidos, nacionalidad) VALUES
-('Roger S.', 'Pressman', 'Estadounidense'),
+('James', 'Stewart', 'Canadiense'),
 ('Ian', 'Sommerville', 'Británica'),
-('Erich', 'Gamma', 'Suiza'),
-('Robert C.', 'Martin', 'Estadounidense'),
-('Martin', 'Fowler', 'Británica');
+('N. Gregory', 'Mankiw', 'Estadounidense'),
+('Gerard J.', 'Tortora', 'Estadounidense'),
+('Marcial', 'Rubio Correa', 'Peruana'),
+('Mario', 'Vargas Llosa', 'Peruana'),
+('Raymond A.', 'Serway', 'Estadounidense'),
+('Roberto', 'Hernández Sampieri', 'Mexicana');
 
 -- Usuarios de prueba (claves: admin123, biblio123, lector123)
 INSERT INTO usuario (username, password_hash, nombres, apellidos, rol, activo) VALUES

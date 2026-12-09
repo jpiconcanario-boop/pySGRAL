@@ -1,57 +1,90 @@
 [
   {
-    "isbn": "978-1-259-87297-6",
-    "titulo": "Ingeniería del Software: Un enfoque práctico",
-    "anio_publicacion": 2021,
-    "edicion": "9na Edición",
-    "id_categoria": 1,
-    "id_editorial": 1,
+    "isbn": "978-607-526-548-3",
+    "titulo": "Cálculo de una variable: Trascendentes tempranas",
+    "anio_publicacion": 2018,
+    "edicion": "8va Edición",
+    "id_categoria": 2,
+    "id_editorial": 3,
     "id_autor_principal": 1,
+    "cantidad_ejemplares": 4,
+    "ubicacion_estante": "EST-MAT-01"
+  },
+  {
+    "isbn": "978-607-526-669-5",
+    "titulo": "Física para ciencias e ingeniería",
+    "anio_publicacion": 2018,
+    "edicion": "10ma Edición",
+    "id_categoria": 2,
+    "id_editorial": 3,
+    "id_autor_principal": 7,
     "cantidad_ejemplares": 3,
-    "ubicacion_estante": "EST-A1"
+    "ubicacion_estante": "EST-FIS-02"
   },
   {
     "isbn": "978-0-13-394303-0",
-    "titulo": "Software Engineering",
+    "titulo": "Ingeniería de Software",
     "anio_publicacion": 2016,
     "edicion": "10ma Edición",
     "id_categoria": 1,
     "id_editorial": 2,
     "id_autor_principal": 2,
-    "cantidad_ejemplares": 2,
-    "ubicacion_estante": "EST-A1"
+    "cantidad_ejemplares": 3,
+    "ubicacion_estante": "EST-ING-01"
   },
   {
-    "isbn": "978-0-201-63361-0",
-    "titulo": "Design Patterns: Elements of Reusable Object-Oriented Software",
-    "anio_publicacion": 1994,
-    "edicion": "1ra Edición",
-    "id_categoria": 2,
+    "isbn": "978-607-526-214-7",
+    "titulo": "Principios de Economía",
+    "anio_publicacion": 2017,
+    "edicion": "7ma Edición",
+    "id_categoria": 4,
     "id_editorial": 3,
     "id_autor_principal": 3,
-    "cantidad_ejemplares": 2,
-    "ubicacion_estante": "EST-B2"
-  },
-  {
-    "isbn": "978-0-13-235088-4",
-    "titulo": "Clean Code: A Handbook of Agile Software Craftsmanship",
-    "anio_publicacion": 2008,
-    "edicion": "1ra Edición",
-    "id_categoria": 2,
-    "id_editorial": 2,
-    "id_autor_principal": 4,
     "cantidad_ejemplares": 3,
-    "ubicacion_estante": "EST-B2"
+    "ubicacion_estante": "EST-ECO-01"
   },
   {
-    "isbn": "978-0-13-475759-9",
-    "titulo": "Refactoring: Improving the Design of Existing Code",
+    "isbn": "978-607-8546-11-4",
+    "titulo": "Principios de Anatomía y Fisiología",
     "anio_publicacion": 2018,
-    "edicion": "2da Edición",
-    "id_categoria": 2,
-    "id_editorial": 3,
-    "id_autor_principal": 5,
+    "edicion": "15va Edición",
+    "id_categoria": 5,
+    "id_editorial": 4,
+    "id_autor_principal": 4,
     "cantidad_ejemplares": 2,
-    "ubicacion_estante": "EST-B3"
+    "ubicacion_estante": "EST-SAL-01"
+  },
+  {
+    "isbn": "978-612-317-340-1",
+    "titulo": "El Sistema Jurídico: Introducción al Derecho",
+    "anio_publicacion": 2017,
+    "edicion": "11va Edición",
+    "id_categoria": 3,
+    "id_editorial": 6,
+    "id_autor_principal": 5,
+    "cantidad_ejemplares": 3,
+    "ubicacion_estante": "EST-DER-01"
+  },
+  {
+    "isbn": "978-84-204-7183-9",
+    "titulo": "La ciudad y los perros",
+    "anio_publicacion": 2012,
+    "edicion": "Edición Conmemorativa",
+    "id_categoria": 6,
+    "id_editorial": 5,
+    "id_autor_principal": 6,
+    "cantidad_ejemplares": 4,
+    "ubicacion_estante": "EST-LIT-01"
+  },
+  {
+    "isbn": "978-1-4562-6096-5",
+    "titulo": "Metodología de la Investigación",
+    "anio_publicacion": 2018,
+    "edicion": "7ma Edición",
+    "id_categoria": 1,
+    "id_editorial": 1,
+    "id_autor_principal": 8,
+    "cantidad_ejemplares": 5,
+    "ubicacion_estante": "EST-INV-01"
   }
 ]
