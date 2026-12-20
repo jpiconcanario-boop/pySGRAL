@@ -13,12 +13,16 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.sql.SQLException;
+import java.time.Year;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import modelo.Categoria;
 import modelo.ItemLoteLibro;
 import modelo.Libro;
+import modelo.OpcionCombo;
 import modelo.ResultadoLoteLibro;
 
 public class LibroNegocio {
@@ -54,6 +58,182 @@ public class LibroNegocio {
         }
     }
 
+    // ===== MOD-03: mantenimiento manual de libros (RF-06) =====
+
+    public static String normalizarIsbn(String isbn) {
+        return isbn == null ? "" : isbn.replaceAll("[\\s-]+", "").toUpperCase();
+    }
+
+    // ISBN-13: 13 digitos. ISBN-10: 9 digitos y un digito o X final
+    public static boolean esIsbnValido(String isbn) {
+        String n = normalizarIsbn(isbn);
+        return n.matches("\\d{13}") || n.matches("\\d{9}[0-9X]");
+    }
+
+    public List<Libro> listarParaMantenimiento(String filtro, boolean incluirInactivos) throws Exception {
+        try {
+            return libroDAO.listarParaMantenimiento(filtro, incluirInactivos);
+        } catch (SQLException ex) {
+            throw new Exception("Error al consultar libros: " + ex.getMessage(), ex);
+        }
+    }
+
+    public List<OpcionCombo> listarCategoriasOpciones() throws Exception {
+        try {
+            return libroDAO.listarCategoriasActivas();
+        } catch (SQLException ex) {
+            throw new Exception("Error al cargar categorias: " + ex.getMessage(), ex);
+        }
+    }
+
+    public List<OpcionCombo> listarEditorialesOpciones() throws Exception {
+        try {
+            return libroDAO.listarEditorialesActivas();
+        } catch (SQLException ex) {
+            throw new Exception("Error al cargar editoriales: " + ex.getMessage(), ex);
+        }
+    }
+
+    public List<OpcionCombo> listarAutoresOpciones() throws Exception {
+        try {
+            return libroDAO.listarAutoresActivos();
+        } catch (SQLException ex) {
+            throw new Exception("Error al cargar autores: " + ex.getMessage(), ex);
+        }
+    }
+
+    public List<Integer> obtenerIdsAutores(int idLibro) throws Exception {
+        try {
+            return libroDAO.listarIdsAutores(idLibro);
+        } catch (SQLException ex) {
+            throw new Exception("Error al cargar autores del libro: " + ex.getMessage(), ex);
+        }
+    }
+
+    public int registrarLibro(String isbn, String titulo, String anioTexto, String edicion,
+                              int idCategoria, int idEditorial, List<Integer> idsAutores) throws Exception {
+        Libro libro = validarLibro(0, isbn, titulo, anioTexto, edicion, idCategoria, idEditorial);
+        List<Integer> autores = validarAutores(idsAutores);
+        try {
+            if (libroDAO.existeIsbnNormalizado(normalizarIsbn(libro.getIsbn()), 0)) {
+                throw new IllegalArgumentException("Ya existe un libro registrado con ese ISBN.");
+            }
+            return libroDAO.insertarLibro(libro, autores);
+        } catch (SQLException ex) {
+            throw new Exception("No se pudo registrar el libro: " + traducirErrorSql(ex), ex);
+        }
+    }
+
+    public boolean actualizarLibro(int idLibro, String isbn, String titulo, String anioTexto, String edicion,
+                                   int idCategoria, int idEditorial, List<Integer> idsAutores) throws Exception {
+        if (idLibro <= 0) {
+            throw new IllegalArgumentException("Seleccione un libro valido para modificar.");
+        }
+        Libro libro = validarLibro(idLibro, isbn, titulo, anioTexto, edicion, idCategoria, idEditorial);
+        List<Integer> autores = validarAutores(idsAutores);
+        try {
+            if (libroDAO.existeIsbnNormalizado(normalizarIsbn(libro.getIsbn()), idLibro)) {
+                throw new IllegalArgumentException("Otro libro ya usa ese ISBN.");
+            }
+            return libroDAO.actualizarLibro(libro, autores);
+        } catch (SQLException ex) {
+            throw new Exception("No se pudo actualizar el libro: " + traducirErrorSql(ex), ex);
+        }
+    }
+
+    // RN-10 (baja logica) y RN-05 (no retirar del catalogo un titulo con copias en circulacion)
+    public boolean cambiarEstadoLibro(int idLibro, boolean activo) throws Exception {
+        if (idLibro <= 0) {
+            throw new IllegalArgumentException("Seleccione un libro valido.");
+        }
+        try {
+            if (!activo) {
+                int enCirculacion = libroDAO.contarEjemplaresEnCirculacion(idLibro);
+                if (enCirculacion > 0) {
+                    throw new IllegalArgumentException("No se puede dar de baja: el libro tiene " + enCirculacion
+                            + " ejemplar(es) prestado(s) o reservado(s).");
+                }
+            }
+            return libroDAO.cambiarEstadoLibro(idLibro, activo);
+        } catch (SQLException ex) {
+            throw new Exception("Error al cambiar el estado del libro: " + ex.getMessage(), ex);
+        }
+    }
+
+    private Libro validarLibro(int id, String isbn, String titulo, String anioTexto, String edicion,
+                               int idCategoria, int idEditorial) {
+        String isbnLimpio = isbn == null ? "" : isbn.trim().toUpperCase();
+        if (isbnLimpio.isEmpty()) {
+            throw new IllegalArgumentException("El ISBN es obligatorio.");
+        }
+        if (isbnLimpio.length() > 20) {
+            throw new IllegalArgumentException("El ISBN no puede exceder 20 caracteres.");
+        }
+        if (!esIsbnValido(isbnLimpio)) {
+            throw new IllegalArgumentException("ISBN no valido: use 10 o 13 caracteres (guiones opcionales; "
+                    + "el ultimo puede ser X en ISBN-10).");
+        }
+        String tit = titulo == null ? "" : titulo.trim();
+        if (tit.isEmpty()) {
+            throw new IllegalArgumentException("El titulo es obligatorio.");
+        }
+        if (tit.length() > 200) {
+            throw new IllegalArgumentException("El titulo no puede exceder 200 caracteres.");
+        }
+        String ed = edicion == null ? "" : edicion.trim();
+        if (ed.length() > 30) {
+            throw new IllegalArgumentException("La edicion no puede exceder 30 caracteres.");
+        }
+        Integer anio = null;
+        if (anioTexto != null && !anioTexto.trim().isEmpty()) {
+            try {
+                anio = Integer.parseInt(anioTexto.trim());
+            } catch (NumberFormatException ex) {
+                throw new IllegalArgumentException("El anio de publicacion debe ser un numero entero.");
+            }
+            if (anio < 1500 || anio > Year.now().getValue() + 1) {
+                throw new IllegalArgumentException("El anio de publicacion debe estar entre 1500 y "
+                        + (Year.now().getValue() + 1) + ".");
+            }
+        }
+        if (idCategoria <= 0) {
+            throw new IllegalArgumentException("Seleccione una categoria.");
+        }
+        if (idEditorial <= 0) {
+            throw new IllegalArgumentException("Seleccione una editorial.");
+        }
+        Libro l = new Libro();
+        l.setIdLibro(id);
+        l.setIsbn(isbnLimpio);
+        l.setTitulo(tit);
+        l.setAnioPublicacion(anio);
+        l.setEdicion(ed.isEmpty() ? null : ed);
+        l.setIdCategoria(idCategoria);
+        l.setIdEditorial(idEditorial);
+        return l;
+    }
+
+    private List<Integer> validarAutores(List<Integer> idsAutores) {
+        if (idsAutores == null || idsAutores.isEmpty()) {
+            throw new IllegalArgumentException("Seleccione al menos un autor.");
+        }
+        return new ArrayList<>(new LinkedHashSet<>(idsAutores));
+    }
+
+    private String traducirErrorSql(SQLException ex) {
+        String estado = ex.getSQLState();
+        if ("23505".equals(estado)) {
+            return "ISBN duplicado.";
+        }
+        if ("23503".equals(estado)) {
+            return "Categoria, editorial o autor no valido.";
+        }
+        if ("23514".equals(estado)) {
+            return "Un valor esta fuera del rango permitido.";
+        }
+        return ex.getMessage();
+    }
+
     // Valida todo el archivo JSON antes de iniciar el registro en BD
     public ResultadoLoteLibro auditarArchivoJson(File archivo) throws Exception {
         if (archivo == null || !archivo.exists() || !archivo.isFile()) {
@@ -62,6 +242,14 @@ public class LibroNegocio {
 
         ResultadoLoteLibro resultado = new ResultadoLoteLibro();
         Set<String> isbnsEnLote = new HashSet<>();
+
+        // RN-01: los ISBN ya registrados en el catalogo tambien se rechazan antes de importar
+        Set<String> isbnsEnBd;
+        try {
+            isbnsEnBd = libroDAO.listarIsbnsNormalizados();
+        } catch (SQLException ex) {
+            throw new Exception("No se pudo verificar los ISBN existentes: " + ex.getMessage(), ex);
+        }
 
         try (BufferedReader reader = Files.newBufferedReader(archivo.toPath(), StandardCharsets.UTF_8)) {
             JsonElement root = JsonParser.parseReader(reader);
@@ -83,7 +271,7 @@ public class LibroNegocio {
                     resultado.agregarError("Fila " + fila + ": el elemento no es un objeto JSON válido.");
                     continue;
                 }
-                validarObjetoJson(elem.getAsJsonObject(), fila, isbnsEnLote, resultado);
+                validarObjetoJson(elem.getAsJsonObject(), fila, isbnsEnLote, isbnsEnBd, resultado);
             }
         } catch (JsonSyntaxException ex) {
             throw new IllegalArgumentException("Sintaxis JSON inválida: " + ex.getMessage(), ex);
@@ -113,7 +301,7 @@ public class LibroNegocio {
     }
 
     private void validarObjetoJson(JsonObject obj, int fila, Set<String> isbnsEnLote,
-                                   ResultadoLoteLibro resultado) {
+                                   Set<String> isbnsEnBd, ResultadoLoteLibro resultado) {
         String isbn = leerTexto(obj, "isbn");
         String titulo = leerTexto(obj, "titulo");
         String edicion = leerTexto(obj, "edicion");
@@ -128,9 +316,11 @@ public class LibroNegocio {
         if (isbn == null || isbn.isEmpty() || isbn.length() > 20) {
             err.append("isbn obligatorio (máx. 20 caracteres); ");
         } else {
-            String isbnNorm = isbn.replaceAll("[\\s-]+", "").toUpperCase();
-            if (isbnNorm.length() < 10) {
-                err.append("isbn inválido; ");
+            String isbnNorm = normalizarIsbn(isbn);
+            if (!esIsbnValido(isbn)) {
+                err.append("isbn invalido (debe tener 10 o 13 caracteres); ");
+            } else if (isbnsEnBd.contains(isbnNorm)) {
+                err.append("isbn ya registrado en el catalogo (" + isbn + "); ");
             } else if (!isbnsEnLote.add(isbnNorm)) {
                 err.append("isbn duplicado dentro del lote (" + isbn + "); ");
             }

@@ -102,6 +102,8 @@ public class frmMenuPrincipal extends javax.swing.JFrame {
         mnuCatalogo = new javax.swing.JMenu();
         mnuiCategorias = new javax.swing.JMenuItem();
         mnuiCatalogoLibros = new javax.swing.JMenuItem();
+        mnuiMantenimientoLibros = new javax.swing.JMenuItem();
+        mnuiControlEjemplares = new javax.swing.JMenuItem();
         sepImportacion = new javax.swing.JPopupMenu.Separator();
         mnuiImportarJson = new javax.swing.JMenuItem();
         mnuCirculacion = new javax.swing.JMenu();
@@ -163,6 +165,14 @@ public class frmMenuPrincipal extends javax.swing.JFrame {
         mnuiCatalogoLibros.setText("Catálogo de Libros");
         mnuiCatalogoLibros.addActionListener(this::mnuiCatalogoLibrosActionPerformed);
         mnuCatalogo.add(mnuiCatalogoLibros);
+
+        mnuiMantenimientoLibros.setText("Mantenimiento de Libros");
+        mnuiMantenimientoLibros.addActionListener(this::mnuiMantenimientoLibrosActionPerformed);
+        mnuCatalogo.add(mnuiMantenimientoLibros);
+
+        mnuiControlEjemplares.setText("Control de Ejemplares");
+        mnuiControlEjemplares.addActionListener(this::mnuiControlEjemplaresActionPerformed);
+        mnuCatalogo.add(mnuiControlEjemplares);
         mnuCatalogo.add(sepImportacion);
 
         mnuiImportarJson.setText("Importar Libros desde JSON");
@@ -252,6 +262,14 @@ public class frmMenuPrincipal extends javax.swing.JFrame {
         dispose();
     }//GEN-LAST:event_mnuiSalirActionPerformed
 
+    private void mnuiMantenimientoLibrosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mnuiMantenimientoLibrosActionPerformed
+        abrirVentanaUnica(ifrmMantenimientoLibros.class);
+    }//GEN-LAST:event_mnuiMantenimientoLibrosActionPerformed
+
+    private void mnuiControlEjemplaresActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mnuiControlEjemplaresActionPerformed
+       abrirVentanaUnica(ifrmEjemplares.class);
+    }//GEN-LAST:event_mnuiControlEjemplaresActionPerformed
+
     /**
      * @param args the command line arguments
      */
@@ -275,7 +293,9 @@ public class frmMenuPrincipal extends javax.swing.JFrame {
     private javax.swing.JMenuItem mnuiCatalogoLibros;
     private javax.swing.JMenuItem mnuiCategorias;
     private javax.swing.JMenuItem mnuiCerrarSesion;
+    private javax.swing.JMenuItem mnuiControlEjemplares;
     private javax.swing.JMenuItem mnuiImportarJson;
+    private javax.swing.JMenuItem mnuiMantenimientoLibros;
     private javax.swing.JMenuItem mnuiMultas;
     private javax.swing.JMenuItem mnuiPrestamos;
     private javax.swing.JMenuItem mnuiProbarBd;
