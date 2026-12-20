@@ -36,6 +36,8 @@ public class frmMenuPrincipal extends javax.swing.JFrame {
         if (sesionActual.esAdmin()) {
             mnuiCategorias.setVisible(true);
             mnuiCatalogoLibros.setVisible(true);
+            mnuiMantenimientoLibros.setVisible(true);   
+            mnuiControlEjemplares.setVisible(true);     
             sepImportacion.setVisible(true);
             mnuiImportarJson.setVisible(true);
             mnuCirculacion.setVisible(true);
@@ -43,14 +45,17 @@ public class frmMenuPrincipal extends javax.swing.JFrame {
         } else if (sesionActual.esBibliotecario()) {
             mnuiCategorias.setVisible(false);
             mnuiCatalogoLibros.setVisible(true);
+            mnuiMantenimientoLibros.setVisible(false);  
+            mnuiControlEjemplares.setVisible(true);    
             sepImportacion.setVisible(false);
             mnuiImportarJson.setVisible(false);
             mnuCirculacion.setVisible(true);
             mnuiProbarBd.setVisible(false);
         } else {
-            // Lector: solo consulta de catalogo
             mnuiCategorias.setVisible(false);
             mnuiCatalogoLibros.setVisible(true);
+            mnuiMantenimientoLibros.setVisible(false);  
+            mnuiControlEjemplares.setVisible(false);   
             sepImportacion.setVisible(false);
             mnuiImportarJson.setVisible(false);
             mnuCirculacion.setVisible(false);
