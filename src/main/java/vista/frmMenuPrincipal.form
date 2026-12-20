@@ -6,12 +6,12 @@
       <SubComponents>
         <Menu class="javax.swing.JMenu" name="mnuCatalogo">
           <Properties>
-            <Property name="text" type="java.lang.String" value="Catálogo"/>
+            <Property name="text" type="java.lang.String" value="Cat&#xe1;logo"/>
           </Properties>
           <SubComponents>
             <MenuItem class="javax.swing.JMenuItem" name="mnuiCategorias">
               <Properties>
-                <Property name="text" type="java.lang.String" value="Categorías"/>
+                <Property name="text" type="java.lang.String" value="Categor&#xed;as"/>
               </Properties>
               <Events>
                 <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="mnuiCategoriasActionPerformed"/>
@@ -19,10 +19,26 @@
             </MenuItem>
             <MenuItem class="javax.swing.JMenuItem" name="mnuiCatalogoLibros">
               <Properties>
-                <Property name="text" type="java.lang.String" value="Catálogo de Libros"/>
+                <Property name="text" type="java.lang.String" value="Cat&#xe1;logo de Libros"/>
               </Properties>
               <Events>
                 <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="mnuiCatalogoLibrosActionPerformed"/>
+              </Events>
+            </MenuItem>
+            <MenuItem class="javax.swing.JMenuItem" name="mnuiMantenimientoLibros">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Mantenimiento de Libros"/>
+              </Properties>
+              <Events>
+                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="mnuiMantenimientoLibrosActionPerformed"/>
+              </Events>
+            </MenuItem>
+            <MenuItem class="javax.swing.JMenuItem" name="mnuiControlEjemplares">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Control de Ejemplares"/>
+              </Properties>
+              <Events>
+                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="mnuiControlEjemplaresActionPerformed"/>
               </Events>
             </MenuItem>
             <MenuItem class="javax.swing.JPopupMenu$Separator" name="sepImportacion">
@@ -39,24 +55,24 @@
         </Menu>
         <Menu class="javax.swing.JMenu" name="mnuCirculacion">
           <Properties>
-            <Property name="text" type="java.lang.String" value="Circulación"/>
+            <Property name="text" type="java.lang.String" value="Circulaci&#xf3;n"/>
           </Properties>
           <SubComponents>
             <MenuItem class="javax.swing.JMenuItem" name="mnuiReservas">
               <Properties>
-                <Property name="text" type="java.lang.String" value="Reservas (Próximamente)"/>
+                <Property name="text" type="java.lang.String" value="Reservas (Pr&#xf3;ximamente)"/>
                 <Property name="enabled" type="boolean" value="false"/>
               </Properties>
             </MenuItem>
             <MenuItem class="javax.swing.JMenuItem" name="mnuiPrestamos">
               <Properties>
-                <Property name="text" type="java.lang.String" value="Préstamos y Devoluciones (Próximamente)"/>
+                <Property name="text" type="java.lang.String" value="Pr&#xe9;stamos y Devoluciones (Pr&#xf3;ximamente)"/>
                 <Property name="enabled" type="boolean" value="false"/>
               </Properties>
             </MenuItem>
             <MenuItem class="javax.swing.JMenuItem" name="mnuiMultas">
               <Properties>
-                <Property name="text" type="java.lang.String" value="Multas (Próximamente)"/>
+                <Property name="text" type="java.lang.String" value="Multas (Pr&#xf3;ximamente)"/>
                 <Property name="enabled" type="boolean" value="false"/>
               </Properties>
             </MenuItem>
@@ -69,7 +85,7 @@
           <SubComponents>
             <MenuItem class="javax.swing.JMenuItem" name="mnuiProbarBd">
               <Properties>
-                <Property name="text" type="java.lang.String" value="Verificar conexión"/>
+                <Property name="text" type="java.lang.String" value="Verificar conexi&#xf3;n"/>
               </Properties>
               <Events>
                 <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="mnuiProbarBdActionPerformed"/>
@@ -77,7 +93,7 @@
             </MenuItem>
             <MenuItem class="javax.swing.JMenuItem" name="mnuiCerrarSesion">
               <Properties>
-                <Property name="text" type="java.lang.String" value="Cerrar sesión"/>
+                <Property name="text" type="java.lang.String" value="Cerrar sesi&#xf3;n"/>
               </Properties>
               <Events>
                 <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="mnuiCerrarSesionActionPerformed"/>
@@ -100,7 +116,7 @@
   </NonVisualComponents>
   <Properties>
     <Property name="defaultCloseOperation" type="int" value="3"/>
-    <Property name="title" type="java.lang.String" value="SGRAL - Sistema de Gestión de Reservación y Alquiler de Libros"/>
+    <Property name="title" type="java.lang.String" value="SGRAL - Sistema de Gesti&#xf3;n de Reservaci&#xf3;n y Alquiler de Libros"/>
   </Properties>
   <SyntheticProperties>
     <SyntheticProperty name="menuBar" type="java.lang.String" value="mbPrincipal"/>
@@ -182,13 +198,13 @@
       <SubComponents>
         <Component class="javax.swing.JLabel" name="lblSesion">
           <Properties>
-            <Property name="text" type="java.lang.String" value="Sesión: sin autenticar"/>
+            <Property name="text" type="java.lang.String" value="Sesi&#xf3;n: sin autenticar"/>
           </Properties>
         </Component>
         <Component class="javax.swing.JLabel" name="lblEstadoConexion">
           <Properties>
             <Property name="horizontalAlignment" type="int" value="4"/>
-            <Property name="text" type="java.lang.String" value="Base de datos: verificando conexión..."/>
+            <Property name="text" type="java.lang.String" value="Base de datos: verificando conexi&#xf3;n..."/>
           </Properties>
         </Component>
       </SubComponents>

@@ -5,10 +5,14 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Types;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import modelo.ItemLoteLibro;
 import modelo.Libro;
+import modelo.OpcionCombo;
 
 public class LibroDAO {
 
@@ -73,7 +77,6 @@ public class LibroDAO {
         return resultados;
     }
 
-    // Inserta libros, autores y ejemplares en una sola transaccion
     public int[] registrarLoteCatalogo(List<ItemLoteLibro> lote) throws SQLException {
         Connection con = ConexionPostgres.getInstancia().getConexion();
         boolean autoCommitOriginal = con.getAutoCommit();
@@ -150,6 +153,245 @@ public class LibroDAO {
                 con.setAutoCommit(autoCommitOriginal);
             } catch (SQLException ignored) {
             }
+        }
+    }
+
+    // ===== MOD-03: mantenimiento manual de libros =====
+
+    public List<Libro> listarParaMantenimiento(String filtro, boolean incluirInactivos) throws SQLException {
+        StringBuilder sql = new StringBuilder(
+                "SELECT l.id_libro, l.isbn, l.titulo, l.anio_publicacion, l.edicion, "
+                + "l.id_categoria, l.id_editorial, l.activo, "
+                + "c.nombre AS nombre_categoria, ed.nombre AS nombre_editorial, "
+                + "COALESCE(STRING_AGG(DISTINCT (a.nombres || ' ' || a.apellidos), ', '), 'Sin autor') AS autores_texto, "
+                + "COUNT(DISTINCT CASE WHEN e.estado_circulacion = 'DISPONIBLE' THEN e.id_ejemplar END) AS disponibles, "
+                + "COUNT(DISTINCT CASE WHEN e.estado_circulacion <> 'BAJA' THEN e.id_ejemplar END) AS totales "
+                + "FROM libro l "
+                + "INNER JOIN categoria c ON c.id_categoria = l.id_categoria "
+                + "INNER JOIN editorial ed ON ed.id_editorial = l.id_editorial "
+                + "LEFT JOIN libro_autor la ON la.id_libro = l.id_libro "
+                + "LEFT JOIN autor a ON a.id_autor = la.id_autor "
+                + "LEFT JOIN ejemplar e ON e.id_libro = l.id_libro "
+                + "WHERE 1=1"
+        );
+        List<Object> params = new ArrayList<>();
+        if (!incluirInactivos) {
+            sql.append(" AND l.activo = TRUE");
+        }
+        if (filtro != null && !filtro.trim().isEmpty()) {
+            sql.append(" AND (l.titulo ILIKE ? OR l.isbn ILIKE ?)");
+            String patron = "%" + filtro.trim() + "%";
+            params.add(patron);
+            params.add(patron);
+        }
+        sql.append(" GROUP BY l.id_libro, l.isbn, l.titulo, l.anio_publicacion, l.edicion, "
+                + "l.id_categoria, l.id_editorial, l.activo, c.nombre, ed.nombre ORDER BY l.titulo ASC");
+
+        List<Libro> lista = new ArrayList<>();
+        Connection con = ConexionPostgres.getInstancia().getConexion();
+        try (PreparedStatement ps = con.prepareStatement(sql.toString())) {
+            for (int i = 0; i < params.size(); i++) {
+                ps.setObject(i + 1, params.get(i));
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    lista.add(mapearLibro(rs));
+                }
+            }
+        }
+        return lista;
+    }
+
+    public List<Integer> listarIdsAutores(int idLibro) throws SQLException {
+        String sql = "SELECT id_autor FROM libro_autor WHERE id_libro = ? ORDER BY CASE WHEN rol_autoria = 'Principal' THEN 0 ELSE 1 END, id_autor";
+        List<Integer> ids = new ArrayList<>();
+        Connection con = ConexionPostgres.getInstancia().getConexion();
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, idLibro);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    ids.add(rs.getInt(1));
+                }
+            }
+        }
+        return ids;
+    }
+
+    public List<OpcionCombo> listarAutoresActivos() throws SQLException {
+        return listarOpciones("SELECT id_autor, apellidos || ', ' || nombres FROM autor "
+                + "WHERE activo = TRUE ORDER BY apellidos, nombres");
+    }
+
+    public List<OpcionCombo> listarEditorialesActivas() throws SQLException {
+        return listarOpciones("SELECT id_editorial, nombre FROM editorial WHERE activo = TRUE ORDER BY nombre");
+    }
+
+    public List<OpcionCombo> listarCategoriasActivas() throws SQLException {
+        return listarOpciones("SELECT id_categoria, nombre FROM categoria WHERE activo = TRUE ORDER BY nombre");
+    }
+
+    private List<OpcionCombo> listarOpciones(String sql) throws SQLException {
+        List<OpcionCombo> lista = new ArrayList<>();
+        Connection con = ConexionPostgres.getInstancia().getConexion();
+        try (PreparedStatement ps = con.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                lista.add(new OpcionCombo(rs.getInt(1), rs.getString(2)));
+            }
+        }
+        return lista;
+    }
+
+    // RN-01: unicidad por ISBN normalizado (sin guiones ni espacios, en mayusculas)
+    public boolean existeIsbnNormalizado(String isbnNormalizado, int excluirIdLibro) throws SQLException {
+        String sql = "SELECT 1 FROM libro WHERE UPPER(REPLACE(REPLACE(isbn, '-', ''), ' ', '')) = ? "
+                + "AND id_libro <> ?";
+        Connection con = ConexionPostgres.getInstancia().getConexion();
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, isbnNormalizado);
+            ps.setInt(2, excluirIdLibro);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
+    public Set<String> listarIsbnsNormalizados() throws SQLException {
+        String sql = "SELECT UPPER(REPLACE(REPLACE(isbn, '-', ''), ' ', '')) FROM libro";
+        Set<String> isbns = new HashSet<>();
+        Connection con = ConexionPostgres.getInstancia().getConexion();
+        try (PreparedStatement ps = con.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                isbns.add(rs.getString(1));
+            }
+        }
+        return isbns;
+    }
+
+    public int contarEjemplaresEnCirculacion(int idLibro) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM ejemplar WHERE id_libro = ? "
+                + "AND estado_circulacion IN ('PRESTADO', 'RESERVADO')";
+        Connection con = ConexionPostgres.getInstancia().getConexion();
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, idLibro);
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getInt(1);
+            }
+        }
+    }
+
+    // Libro y autores en una sola transaccion
+    public int insertarLibro(Libro libro, List<Integer> idsAutores) throws SQLException {
+        String sql = "INSERT INTO libro (isbn, titulo, anio_publicacion, edicion, id_categoria, id_editorial, activo) "
+                + "VALUES (?, ?, ?, ?, ?, ?, TRUE) RETURNING id_libro";
+        Connection con = ConexionPostgres.getInstancia().getConexion();
+        boolean autoCommitOriginal = con.getAutoCommit();
+        try {
+            con.setAutoCommit(false);
+            int idGenerado;
+            try (PreparedStatement ps = con.prepareStatement(sql)) {
+                asignarCamposLibro(ps, libro);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (!rs.next()) {
+                        throw new SQLException("No se obtuvo id_libro generado.");
+                    }
+                    idGenerado = rs.getInt(1);
+                }
+            }
+            insertarAutores(con, idGenerado, idsAutores);
+            con.commit();
+            return idGenerado;
+        } catch (SQLException ex) {
+            revertir(con, ex);
+            throw ex;
+        } finally {
+            restaurarAutoCommit(con, autoCommitOriginal);
+        }
+    }
+
+    public boolean actualizarLibro(Libro libro, List<Integer> idsAutores) throws SQLException {
+        String sql = "UPDATE libro SET isbn = ?, titulo = ?, anio_publicacion = ?, edicion = ?, "
+                + "id_categoria = ?, id_editorial = ? WHERE id_libro = ?";
+        Connection con = ConexionPostgres.getInstancia().getConexion();
+        boolean autoCommitOriginal = con.getAutoCommit();
+        try {
+            con.setAutoCommit(false);
+            int filas;
+            try (PreparedStatement ps = con.prepareStatement(sql)) {
+                asignarCamposLibro(ps, libro);
+                ps.setInt(7, libro.getIdLibro());
+                filas = ps.executeUpdate();
+            }
+            if (filas == 0) {
+                con.rollback();
+                return false;
+            }
+            try (PreparedStatement ps = con.prepareStatement("DELETE FROM libro_autor WHERE id_libro = ?")) {
+                ps.setInt(1, libro.getIdLibro());
+                ps.executeUpdate();
+            }
+            insertarAutores(con, libro.getIdLibro(), idsAutores);
+            con.commit();
+            return true;
+        } catch (SQLException ex) {
+            revertir(con, ex);
+            throw ex;
+        } finally {
+            restaurarAutoCommit(con, autoCommitOriginal);
+        }
+    }
+
+    // RN-10: baja logica, nunca DELETE fisico
+    public boolean cambiarEstadoLibro(int idLibro, boolean activo) throws SQLException {
+        String sql = "UPDATE libro SET activo = ? WHERE id_libro = ?";
+        Connection con = ConexionPostgres.getInstancia().getConexion();
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setBoolean(1, activo);
+            ps.setInt(2, idLibro);
+            return ps.executeUpdate() > 0;
+        }
+    }
+
+    private void asignarCamposLibro(PreparedStatement ps, Libro libro) throws SQLException {
+        ps.setString(1, libro.getIsbn());
+        ps.setString(2, libro.getTitulo());
+        if (libro.getAnioPublicacion() == null) {
+            ps.setNull(3, Types.INTEGER);
+        } else {
+            ps.setInt(3, libro.getAnioPublicacion());
+        }
+        ps.setString(4, libro.getEdicion());
+        ps.setInt(5, libro.getIdCategoria());
+        ps.setInt(6, libro.getIdEditorial());
+    }
+
+    private void insertarAutores(Connection con, int idLibro, List<Integer> idsAutores) throws SQLException {
+        String sql = "INSERT INTO libro_autor (id_libro, id_autor, rol_autoria) VALUES (?, ?, ?)";
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            boolean primero = true;
+            for (Integer idAutor : idsAutores) {
+                ps.setInt(1, idLibro);
+                ps.setInt(2, idAutor);
+                ps.setString(3, primero ? "Principal" : "Coautor");
+                ps.addBatch();
+                primero = false;
+            }
+            ps.executeBatch();
+        }
+    }
+
+    private void revertir(Connection con, SQLException causa) {
+        try {
+            con.rollback();
+        } catch (SQLException rbEx) {
+            causa.addSuppressed(rbEx);
+        }
+    }
+
+    private void restaurarAutoCommit(Connection con, boolean valor) {
+        try {
+            con.setAutoCommit(valor);
+        } catch (SQLException ignored) {
         }
     }
 
