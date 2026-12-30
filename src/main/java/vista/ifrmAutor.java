@@ -167,7 +167,6 @@ public class ifrmAutor extends javax.swing.JInternalFrame {
         jLabel6 = new javax.swing.JLabel();
         txtBuscarNacionalidad = new javax.swing.JTextField();
         chkMostrarInactivos = new javax.swing.JCheckBox();
-        btnBuscar = new javax.swing.JButton();
         jPanel2 = new javax.swing.JPanel();
         jScrollPane1 = new javax.swing.JScrollPane();
         tblAutores = new javax.swing.JTable();
@@ -259,9 +258,6 @@ public class ifrmAutor extends javax.swing.JInternalFrame {
         chkMostrarInactivos.setText("Mostrar inactivos");
         chkMostrarInactivos.addActionListener(this::chkMostrarInactivosActionPerformed);
 
-        btnBuscar.setText("Buscar");
-        btnBuscar.addActionListener(this::btnBuscarActionPerformed);
-
         javax.swing.GroupLayout jPanelFiltroLayout = new javax.swing.GroupLayout(jPanelFiltro);
         jPanelFiltro.setLayout(jPanelFiltroLayout);
         jPanelFiltroLayout.setHorizontalGroup(
@@ -277,8 +273,6 @@ public class ifrmAutor extends javax.swing.JInternalFrame {
                 .addComponent(txtBuscarNacionalidad, javax.swing.GroupLayout.DEFAULT_SIZE, 110, Short.MAX_VALUE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(chkMostrarInactivos)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(btnBuscar, javax.swing.GroupLayout.PREFERRED_SIZE, 90, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap())
         );
         jPanelFiltroLayout.setVerticalGroup(
@@ -290,8 +284,7 @@ public class ifrmAutor extends javax.swing.JInternalFrame {
                     .addComponent(txtBuscar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jLabel6)
                     .addComponent(txtBuscarNacionalidad, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(chkMostrarInactivos)
-                    .addComponent(btnBuscar))
+                    .addComponent(chkMostrarInactivos))
                 .addContainerGap(8, Short.MAX_VALUE))
         );
 
@@ -495,10 +488,6 @@ public class ifrmAutor extends javax.swing.JInternalFrame {
         limpiarCampos();
     }//GEN-LAST:event_btnLimpiarActionPerformed
 
-    private void btnBuscarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBuscarActionPerformed
-        ejecutarBusquedaInmediata();
-    }//GEN-LAST:event_btnBuscarActionPerformed
-
     private void txtBuscarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtBuscarActionPerformed
         ejecutarBusquedaInmediata();
     }//GEN-LAST:event_txtBuscarActionPerformed
@@ -516,7 +505,6 @@ public class ifrmAutor extends javax.swing.JInternalFrame {
     }//GEN-LAST:event_tblAutoresMouseClicked
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton btnBuscar;
     private javax.swing.JButton btnCambiarEstado;
     private javax.swing.JButton btnCancelar;
     private javax.swing.JButton btnGuardar;
