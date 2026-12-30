@@ -58,13 +58,10 @@ public class LibroNegocio {
         }
     }
 
-    // ===== MOD-03: mantenimiento manual de libros (RF-06) =====
-
     public static String normalizarIsbn(String isbn) {
         return isbn == null ? "" : isbn.replaceAll("[\\s-]+", "").toUpperCase();
     }
 
-    // ISBN-13: 13 digitos. ISBN-10: 9 digitos y un digito o X final
     public static boolean esIsbnValido(String isbn) {
         String n = normalizarIsbn(isbn);
         return n.matches("\\d{13}") || n.matches("\\d{9}[0-9X]");
@@ -79,24 +76,36 @@ public class LibroNegocio {
     }
 
     public List<OpcionCombo> listarCategoriasOpciones() throws Exception {
+        return listarCategoriasOpciones(0);
+    }
+
+    public List<OpcionCombo> listarCategoriasOpciones(int idIncluir) throws Exception {
         try {
-            return libroDAO.listarCategoriasActivas();
+            return libroDAO.listarCategoriasActivas(idIncluir);
         } catch (SQLException ex) {
             throw new Exception("Error al cargar categorias: " + ex.getMessage(), ex);
         }
     }
 
     public List<OpcionCombo> listarEditorialesOpciones() throws Exception {
+        return listarEditorialesOpciones(0);
+    }
+
+    public List<OpcionCombo> listarEditorialesOpciones(int idIncluir) throws Exception {
         try {
-            return libroDAO.listarEditorialesActivas();
+            return libroDAO.listarEditorialesActivas(idIncluir);
         } catch (SQLException ex) {
             throw new Exception("Error al cargar editoriales: " + ex.getMessage(), ex);
         }
     }
 
     public List<OpcionCombo> listarAutoresOpciones() throws Exception {
+        return listarAutoresOpciones(0);
+    }
+
+    public List<OpcionCombo> listarAutoresOpciones(int idLibro) throws Exception {
         try {
-            return libroDAO.listarAutoresActivos();
+            return libroDAO.listarAutoresActivos(idLibro);
         } catch (SQLException ex) {
             throw new Exception("Error al cargar autores: " + ex.getMessage(), ex);
         }
@@ -141,7 +150,6 @@ public class LibroNegocio {
         }
     }
 
-    // RN-10 (baja logica) y RN-05 (no retirar del catalogo un titulo con copias en circulacion)
     public boolean cambiarEstadoLibro(int idLibro, boolean activo) throws Exception {
         if (idLibro <= 0) {
             throw new IllegalArgumentException("Seleccione un libro valido.");
@@ -234,7 +242,6 @@ public class LibroNegocio {
         return ex.getMessage();
     }
 
-    // Valida todo el archivo JSON antes de iniciar el registro en BD
     public ResultadoLoteLibro auditarArchivoJson(File archivo) throws Exception {
         if (archivo == null || !archivo.exists() || !archivo.isFile()) {
             throw new IllegalArgumentException("Seleccione un archivo JSON existente.");
@@ -243,7 +250,6 @@ public class LibroNegocio {
         ResultadoLoteLibro resultado = new ResultadoLoteLibro();
         Set<String> isbnsEnLote = new HashSet<>();
 
-        // RN-01: los ISBN ya registrados en el catalogo tambien se rechazan antes de importar
         Set<String> isbnsEnBd;
         try {
             isbnsEnBd = libroDAO.listarIsbnsNormalizados();

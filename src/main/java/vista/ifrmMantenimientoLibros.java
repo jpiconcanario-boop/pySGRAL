@@ -433,17 +433,24 @@ public class ifrmMantenimientoLibros extends javax.swing.JInternalFrame {
     }
 
     private void cargarCombos() {
+        cargarListasDe(null);
+    }
+
+    private void cargarListasDe(Libro libro) {
+        int idCategoria = libro == null ? 0 : libro.getIdCategoria();
+        int idEditorial = libro == null ? 0 : libro.getIdEditorial();
+        int idLibro = libro == null ? 0 : libro.getIdLibro();
         try {
             cboCategoria.removeAllItems();
-            for (OpcionCombo o : negocio.listarCategoriasOpciones()) {
+            for (OpcionCombo o : negocio.listarCategoriasOpciones(idCategoria)) {
                 cboCategoria.addItem(o);
             }
             cboEditorial.removeAllItems();
-            for (OpcionCombo o : negocio.listarEditorialesOpciones()) {
+            for (OpcionCombo o : negocio.listarEditorialesOpciones(idEditorial)) {
                 cboEditorial.addItem(o);
             }
             modeloAutores.clear();
-            for (OpcionCombo o : negocio.listarAutoresOpciones()) {
+            for (OpcionCombo o : negocio.listarAutoresOpciones(idLibro)) {
                 modeloAutores.addElement(o);
             }
             cboCategoria.setSelectedIndex(-1);
@@ -452,7 +459,7 @@ public class ifrmMantenimientoLibros extends javax.swing.JInternalFrame {
             JOptionPane.showMessageDialog(this, ex.getMessage(), "Error al cargar listas", JOptionPane.ERROR_MESSAGE);
         }
     }
-
+    
     private void cargarTabla() {
         cargando = true;
         try {
@@ -473,6 +480,7 @@ public class ifrmMantenimientoLibros extends javax.swing.JInternalFrame {
         } finally {
             cargando = false;
         }
+        cargarCombos();
         limpiarCampos();
     }
 

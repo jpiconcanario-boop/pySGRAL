@@ -156,8 +156,6 @@ public class LibroDAO {
         }
     }
 
-    // ===== MOD-03: mantenimiento manual de libros =====
-
     public List<Libro> listarParaMantenimiento(String filtro, boolean incluirInactivos) throws SQLException {
         StringBuilder sql = new StringBuilder(
                 "SELECT l.id_libro, l.isbn, l.titulo, l.anio_publicacion, l.edicion, "
@@ -218,30 +216,48 @@ public class LibroDAO {
     }
 
     public List<OpcionCombo> listarAutoresActivos() throws SQLException {
-        return listarOpciones("SELECT id_autor, apellidos || ', ' || nombres FROM autor "
-                + "WHERE activo = TRUE ORDER BY apellidos, nombres");
+        return listarAutoresActivos(0);
     }
 
     public List<OpcionCombo> listarEditorialesActivas() throws SQLException {
-        return listarOpciones("SELECT id_editorial, nombre FROM editorial WHERE activo = TRUE ORDER BY nombre");
+        return listarEditorialesActivas(0);
     }
 
     public List<OpcionCombo> listarCategoriasActivas() throws SQLException {
-        return listarOpciones("SELECT id_categoria, nombre FROM categoria WHERE activo = TRUE ORDER BY nombre");
+        return listarCategoriasActivas(0);
     }
 
-    private List<OpcionCombo> listarOpciones(String sql) throws SQLException {
+    public List<OpcionCombo> listarAutoresActivos(int idLibro) throws SQLException {
+        return listarOpciones("SELECT id_autor, apellidos || ', ' || nombres "
+                + "|| CASE WHEN activo THEN '' ELSE ' (inactivo)' END FROM autor "
+                + "WHERE activo = TRUE OR id_autor IN (SELECT id_autor FROM libro_autor WHERE id_libro = ?) "
+                + "ORDER BY apellidos, nombres", idLibro);
+    }
+
+    public List<OpcionCombo> listarEditorialesActivas(int idIncluir) throws SQLException {
+        return listarOpciones("SELECT id_editorial, nombre || CASE WHEN activo THEN '' ELSE ' (inactiva)' END "
+                + "FROM editorial WHERE activo = TRUE OR id_editorial = ? ORDER BY nombre", idIncluir);
+    }
+
+    public List<OpcionCombo> listarCategoriasActivas(int idIncluir) throws SQLException {
+        return listarOpciones("SELECT id_categoria, nombre || CASE WHEN activo THEN '' ELSE ' (inactiva)' END "
+                + "FROM categoria WHERE activo = TRUE OR id_categoria = ? ORDER BY nombre", idIncluir);
+    }
+
+    private List<OpcionCombo> listarOpciones(String sql, int idParametro) throws SQLException {
         List<OpcionCombo> lista = new ArrayList<>();
         Connection con = ConexionPostgres.getInstancia().getConexion();
-        try (PreparedStatement ps = con.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                lista.add(new OpcionCombo(rs.getInt(1), rs.getString(2)));
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, idParametro);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    lista.add(new OpcionCombo(rs.getInt(1), rs.getString(2)));
+                }
             }
         }
         return lista;
     }
 
-    // RN-01: unicidad por ISBN normalizado (sin guiones ni espacios, en mayusculas)
     public boolean existeIsbnNormalizado(String isbnNormalizado, int excluirIdLibro) throws SQLException {
         String sql = "SELECT 1 FROM libro WHERE UPPER(REPLACE(REPLACE(isbn, '-', ''), ' ', '')) = ? "
                 + "AND id_libro <> ?";
@@ -280,7 +296,6 @@ public class LibroDAO {
         }
     }
 
-    // Libro y autores en una sola transaccion
     public int insertarLibro(Libro libro, List<Integer> idsAutores) throws SQLException {
         String sql = "INSERT INTO libro (isbn, titulo, anio_publicacion, edicion, id_categoria, id_editorial, activo) "
                 + "VALUES (?, ?, ?, ?, ?, ?, TRUE) RETURNING id_libro";
@@ -341,7 +356,6 @@ public class LibroDAO {
         }
     }
 
-    // RN-10: baja logica, nunca DELETE fisico
     public boolean cambiarEstadoLibro(int idLibro, boolean activo) throws SQLException {
         String sql = "UPDATE libro SET activo = ? WHERE id_libro = ?";
         Connection con = ConexionPostgres.getInstancia().getConexion();
