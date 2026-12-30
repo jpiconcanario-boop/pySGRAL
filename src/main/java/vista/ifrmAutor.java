@@ -3,14 +3,21 @@ package vista;
 import java.beans.Beans;
 import java.util.List;
 import javax.swing.JOptionPane;
+import javax.swing.Timer;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+import javax.swing.event.InternalFrameAdapter;
+import javax.swing.event.InternalFrameEvent;
 import javax.swing.table.DefaultTableModel;
 import modelo.Autor;
 import negocio.AutorNegocio;
 
 public class ifrmAutor extends javax.swing.JInternalFrame {
 
+    private static final int DEBOUNCE_MS = 300;
     private final AutorNegocio negocio = new AutorNegocio();
     private DefaultTableModel modeloTabla;
+    private Timer timerBusqueda;
     private boolean modoNuevo = false;
 
     public ifrmAutor() {
@@ -18,8 +25,57 @@ public class ifrmAutor extends javax.swing.JInternalFrame {
         configurarTabla();
         establecerModoEdicion(false);
         if (!Beans.isDesignTime()) {
+            configurarBusquedaAutomatica();
             cargarTabla();
         }
+    }
+
+    private void configurarBusquedaAutomatica() {
+        timerBusqueda = new Timer(DEBOUNCE_MS, e -> cargarTabla());
+        timerBusqueda.setRepeats(false);
+
+        DocumentListener listener = new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                programarBusqueda();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                programarBusqueda();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                programarBusqueda();
+            }
+        };
+        txtBuscar.getDocument().addDocumentListener(listener);
+        txtBuscarNacionalidad.getDocument().addDocumentListener(listener);
+
+        addInternalFrameListener(new InternalFrameAdapter() {
+            @Override
+            public void internalFrameClosed(InternalFrameEvent e) {
+                detenerTimerBusqueda();
+            }
+        });
+    }
+
+    private void programarBusqueda() {
+        if (timerBusqueda != null) {
+            timerBusqueda.restart();
+        }
+    }
+
+    private void detenerTimerBusqueda() {
+        if (timerBusqueda != null) {
+            timerBusqueda.stop();
+        }
+    }
+
+    private void ejecutarBusquedaInmediata() {
+        detenerTimerBusqueda();
+        cargarTabla();
     }
 
     private void configurarTabla() {
@@ -440,19 +496,19 @@ public class ifrmAutor extends javax.swing.JInternalFrame {
     }//GEN-LAST:event_btnLimpiarActionPerformed
 
     private void btnBuscarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBuscarActionPerformed
-        cargarTabla();
+        ejecutarBusquedaInmediata();
     }//GEN-LAST:event_btnBuscarActionPerformed
 
     private void txtBuscarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtBuscarActionPerformed
-        cargarTabla();
+        ejecutarBusquedaInmediata();
     }//GEN-LAST:event_txtBuscarActionPerformed
 
     private void txtBuscarNacionalidadActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtBuscarNacionalidadActionPerformed
-        cargarTabla();
+        ejecutarBusquedaInmediata();
     }//GEN-LAST:event_txtBuscarNacionalidadActionPerformed
 
     private void chkMostrarInactivosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_chkMostrarInactivosActionPerformed
-        cargarTabla();
+        ejecutarBusquedaInmediata();
     }//GEN-LAST:event_chkMostrarInactivosActionPerformed
 
     private void tblAutoresMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblAutoresMouseClicked

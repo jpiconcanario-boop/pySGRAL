@@ -3,14 +3,21 @@ package vista;
 import java.beans.Beans;
 import java.util.List;
 import javax.swing.JOptionPane;
+import javax.swing.Timer;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+import javax.swing.event.InternalFrameAdapter;
+import javax.swing.event.InternalFrameEvent;
 import javax.swing.table.DefaultTableModel;
 import modelo.Categoria;
 import negocio.CategoriaNegocio;
 
 public class ifrmCategoria extends javax.swing.JInternalFrame {
 
+    private static final int DEBOUNCE_MS = 300;
     private final CategoriaNegocio negocio = new CategoriaNegocio();
     private DefaultTableModel modeloTabla;
+    private Timer timerBusqueda;
     private boolean modoNuevo = false;
 
     public ifrmCategoria() {
@@ -18,8 +25,56 @@ public class ifrmCategoria extends javax.swing.JInternalFrame {
         configurarTabla();
         establecerModoEdicion(false);
         if (!Beans.isDesignTime()) {
+            configurarBusquedaAutomatica();
             cargarTabla();
         }
+    }
+
+    private void configurarBusquedaAutomatica() {
+        timerBusqueda = new Timer(DEBOUNCE_MS, e -> cargarTabla());
+        timerBusqueda.setRepeats(false);
+
+        DocumentListener listener = new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                programarBusqueda();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                programarBusqueda();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                programarBusqueda();
+            }
+        };
+        txtBuscar.getDocument().addDocumentListener(listener);
+
+        addInternalFrameListener(new InternalFrameAdapter() {
+            @Override
+            public void internalFrameClosed(InternalFrameEvent e) {
+                detenerTimerBusqueda();
+            }
+        });
+    }
+
+    private void programarBusqueda() {
+        if (timerBusqueda != null) {
+            timerBusqueda.restart();
+        }
+    }
+
+    private void detenerTimerBusqueda() {
+        if (timerBusqueda != null) {
+            timerBusqueda.stop();
+        }
+    }
+
+    private void ejecutarBusquedaInmediata() {
+        detenerTimerBusqueda();
+        cargarTabla();
     }
 
     private void configurarTabla() {
@@ -413,15 +468,15 @@ public class ifrmCategoria extends javax.swing.JInternalFrame {
     }//GEN-LAST:event_btnLimpiarActionPerformed
 
     private void btnBuscarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBuscarActionPerformed
-        cargarTabla();
+        ejecutarBusquedaInmediata();
     }//GEN-LAST:event_btnBuscarActionPerformed
 
     private void txtBuscarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtBuscarActionPerformed
-        cargarTabla();
+        ejecutarBusquedaInmediata();
     }//GEN-LAST:event_txtBuscarActionPerformed
 
     private void chkMostrarInactivasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_chkMostrarInactivasActionPerformed
-        cargarTabla();
+        ejecutarBusquedaInmediata();
     }//GEN-LAST:event_chkMostrarInactivasActionPerformed
 
     private void tblCategoriasMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblCategoriasMouseClicked
