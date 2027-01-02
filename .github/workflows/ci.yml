@@ -41,9 +41,9 @@ jobs:
           }
 
           check_forbidden "src/main/java/vista" "java\.sql\.|com\.google\.gson\.|dao\.|conexion\." "vista"
-          check_forbidden "src/main/java/negocio" "javax\.swing\.|java\.awt\.|vista\.|java\.sql\.(PreparedStatement|ResultSet|Statement|CallableStatement|DriverManager|Connection|\*)" "negocio"
-          check_forbidden "src/main/java/dao" "javax\.swing\.|java\.awt\.|com\.google\.gson\.|negocio\.|vista\." "dao"
-          check_forbidden "src/main/java/modelo" "javax\.swing\.|java\.awt\.|com\.google\.gson\.|dao\.|negocio\.|vista\.|conexion\." "modelo"
-          check_forbidden "src/main/java/conexion" "javax\.swing\.|com\.google\.gson\.|dao\.|negocio\.|vista\." "conexion"
+          check_forbidden "src/main/java/negocio" "javax\.swing\.|java\.awt\.|javafx\.|vista\.|java\.sql\.(PreparedStatement|ResultSet|Statement|CallableStatement|DriverManager|Connection|\*)" "negocio"
+          check_forbidden "src/main/java/dao" "javax\.swing\.|java\.awt\.|javafx\.|com\.google\.gson\.|negocio\.|vista\." "dao"
+          check_forbidden "src/main/java/modelo" "javax\.swing\.|java\.awt\.|javafx\.|com\.google\.gson\.|dao\.|negocio\.|vista\.|conexion\." "modelo"
+          check_forbidden "src/main/java/conexion" "javax\.swing\.|javafx\.|com\.google\.gson\.|dao\.|negocio\.|vista\." "conexion"
 
           exit $fail
