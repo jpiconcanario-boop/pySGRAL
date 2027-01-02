@@ -35,6 +35,8 @@ public class frmMenuPrincipal extends javax.swing.JFrame {
 
         if (sesionActual.esAdmin()) {
             mnuiCategorias.setVisible(true);
+            mnuiEditoriales.setVisible(true);
+            mnuiAutores.setVisible(true);
             mnuiCatalogoLibros.setVisible(true);
             sepImportacion.setVisible(true);
             mnuiImportarJson.setVisible(true);
@@ -42,6 +44,8 @@ public class frmMenuPrincipal extends javax.swing.JFrame {
             mnuiProbarBd.setVisible(true);
         } else if (sesionActual.esBibliotecario()) {
             mnuiCategorias.setVisible(false);
+            mnuiEditoriales.setVisible(false);
+            mnuiAutores.setVisible(false);
             mnuiCatalogoLibros.setVisible(true);
             sepImportacion.setVisible(false);
             mnuiImportarJson.setVisible(false);
@@ -50,6 +54,8 @@ public class frmMenuPrincipal extends javax.swing.JFrame {
         } else {
             // Lector: solo consulta de catalogo
             mnuiCategorias.setVisible(false);
+            mnuiEditoriales.setVisible(false);
+            mnuiAutores.setVisible(false);
             mnuiCatalogoLibros.setVisible(true);
             sepImportacion.setVisible(false);
             mnuiImportarJson.setVisible(false);
@@ -101,6 +107,8 @@ public class frmMenuPrincipal extends javax.swing.JFrame {
         mbPrincipal = new javax.swing.JMenuBar();
         mnuCatalogo = new javax.swing.JMenu();
         mnuiCategorias = new javax.swing.JMenuItem();
+        mnuiEditoriales = new javax.swing.JMenuItem();
+        mnuiAutores = new javax.swing.JMenuItem();
         mnuiCatalogoLibros = new javax.swing.JMenuItem();
         sepImportacion = new javax.swing.JPopupMenu.Separator();
         mnuiImportarJson = new javax.swing.JMenuItem();
@@ -159,6 +167,14 @@ public class frmMenuPrincipal extends javax.swing.JFrame {
         mnuiCategorias.setText("Categorías");
         mnuiCategorias.addActionListener(this::mnuiCategoriasActionPerformed);
         mnuCatalogo.add(mnuiCategorias);
+
+        mnuiEditoriales.setText("Editoriales");
+        mnuiEditoriales.addActionListener(this::mnuiEditorialesActionPerformed);
+        mnuCatalogo.add(mnuiEditoriales);
+
+        mnuiAutores.setText("Autores");
+        mnuiAutores.addActionListener(this::mnuiAutoresActionPerformed);
+        mnuCatalogo.add(mnuiAutores);
 
         mnuiCatalogoLibros.setText("Catálogo de Libros");
         mnuiCatalogoLibros.addActionListener(this::mnuiCatalogoLibrosActionPerformed);
@@ -228,6 +244,14 @@ public class frmMenuPrincipal extends javax.swing.JFrame {
         abrirVentanaUnica(ifrmCategoria.class);
     }//GEN-LAST:event_mnuiCategoriasActionPerformed
 
+    private void mnuiEditorialesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mnuiEditorialesActionPerformed
+        abrirVentanaUnica(ifrmEditorial.class);
+    }//GEN-LAST:event_mnuiEditorialesActionPerformed
+
+    private void mnuiAutoresActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mnuiAutoresActionPerformed
+        abrirVentanaUnica(ifrmAutor.class);
+    }//GEN-LAST:event_mnuiAutoresActionPerformed
+
     private void mnuiCatalogoLibrosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mnuiCatalogoLibrosActionPerformed
         abrirVentanaUnica(ifrmCatalogoLibros.class);
     }//GEN-LAST:event_mnuiCatalogoLibrosActionPerformed
@@ -272,9 +296,11 @@ public class frmMenuPrincipal extends javax.swing.JFrame {
     private javax.swing.JMenu mnuCatalogo;
     private javax.swing.JMenu mnuCirculacion;
     private javax.swing.JMenu mnuSistema;
+    private javax.swing.JMenuItem mnuiAutores;
     private javax.swing.JMenuItem mnuiCatalogoLibros;
     private javax.swing.JMenuItem mnuiCategorias;
     private javax.swing.JMenuItem mnuiCerrarSesion;
+    private javax.swing.JMenuItem mnuiEditoriales;
     private javax.swing.JMenuItem mnuiImportarJson;
     private javax.swing.JMenuItem mnuiMultas;
     private javax.swing.JMenuItem mnuiPrestamos;

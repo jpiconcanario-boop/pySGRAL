@@ -199,14 +199,14 @@ INSERT INTO editorial (nombre, pais) VALUES
 ('Fondo Editorial PUCP', 'Perú');
 
 INSERT INTO autor (nombres, apellidos, nacionalidad) VALUES
-('James', 'Stewart', 'Canadiense'),
-('Ian', 'Sommerville', 'Británica'),
-('N. Gregory', 'Mankiw', 'Estadounidense'),
-('Gerard J.', 'Tortora', 'Estadounidense'),
-('Marcial', 'Rubio Correa', 'Peruana'),
-('Mario', 'Vargas Llosa', 'Peruana'),
-('Raymond A.', 'Serway', 'Estadounidense'),
-('Roberto', 'Hernández Sampieri', 'Mexicana');
+('James', 'Stewart', 'Canadá'),
+('Ian', 'Sommerville', 'Reino Unido'),
+('N. Gregory', 'Mankiw', 'Estados Unidos'),
+('Gerard J.', 'Tortora', 'Estados Unidos'),
+('Marcial', 'Rubio Correa', 'Perú'),
+('Mario', 'Vargas Llosa', 'Perú'),
+('Raymond A.', 'Serway', 'Estados Unidos'),
+('Roberto', 'Hernández Sampieri', 'México');
 
 -- Usuarios de prueba (claves: admin123, biblio123, lector123)
 INSERT INTO usuario (username, password_hash, nombres, apellidos, rol, activo) VALUES

@@ -3,14 +3,21 @@ package vista;
 import java.beans.Beans;
 import java.util.List;
 import javax.swing.JOptionPane;
+import javax.swing.Timer;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+import javax.swing.event.InternalFrameAdapter;
+import javax.swing.event.InternalFrameEvent;
 import javax.swing.table.DefaultTableModel;
 import modelo.Categoria;
 import negocio.CategoriaNegocio;
 
 public class ifrmCategoria extends javax.swing.JInternalFrame {
 
+    private static final int DEBOUNCE_MS = 300;
     private final CategoriaNegocio negocio = new CategoriaNegocio();
     private DefaultTableModel modeloTabla;
+    private Timer timerBusqueda;
     private boolean modoNuevo = false;
 
     public ifrmCategoria() {
@@ -18,8 +25,56 @@ public class ifrmCategoria extends javax.swing.JInternalFrame {
         configurarTabla();
         establecerModoEdicion(false);
         if (!Beans.isDesignTime()) {
+            configurarBusquedaAutomatica();
             cargarTabla();
         }
+    }
+
+    private void configurarBusquedaAutomatica() {
+        timerBusqueda = new Timer(DEBOUNCE_MS, e -> cargarTabla());
+        timerBusqueda.setRepeats(false);
+
+        DocumentListener listener = new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                programarBusqueda();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                programarBusqueda();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                programarBusqueda();
+            }
+        };
+        txtBuscar.getDocument().addDocumentListener(listener);
+
+        addInternalFrameListener(new InternalFrameAdapter() {
+            @Override
+            public void internalFrameClosed(InternalFrameEvent e) {
+                detenerTimerBusqueda();
+            }
+        });
+    }
+
+    private void programarBusqueda() {
+        if (timerBusqueda != null) {
+            timerBusqueda.restart();
+        }
+    }
+
+    private void detenerTimerBusqueda() {
+        if (timerBusqueda != null) {
+            timerBusqueda.stop();
+        }
+    }
+
+    private void ejecutarBusquedaInmediata() {
+        detenerTimerBusqueda();
+        cargarTabla();
     }
 
     private void configurarTabla() {
@@ -102,7 +157,6 @@ public class ifrmCategoria extends javax.swing.JInternalFrame {
         jLabel4 = new javax.swing.JLabel();
         txtBuscar = new javax.swing.JTextField();
         chkMostrarInactivas = new javax.swing.JCheckBox();
-        btnBuscar = new javax.swing.JButton();
         jPanel2 = new javax.swing.JPanel();
         jScrollPane1 = new javax.swing.JScrollPane();
         tblCategorias = new javax.swing.JTable();
@@ -182,9 +236,6 @@ public class ifrmCategoria extends javax.swing.JInternalFrame {
         chkMostrarInactivas.setText("Mostrar inactivas");
         chkMostrarInactivas.addActionListener(this::chkMostrarInactivasActionPerformed);
 
-        btnBuscar.setText("Buscar");
-        btnBuscar.addActionListener(this::btnBuscarActionPerformed);
-
         javax.swing.GroupLayout jPanelFiltroLayout = new javax.swing.GroupLayout(jPanelFiltro);
         jPanelFiltro.setLayout(jPanelFiltroLayout);
         jPanelFiltroLayout.setHorizontalGroup(
@@ -196,8 +247,6 @@ public class ifrmCategoria extends javax.swing.JInternalFrame {
                 .addComponent(txtBuscar, javax.swing.GroupLayout.DEFAULT_SIZE, 260, Short.MAX_VALUE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(chkMostrarInactivas)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(btnBuscar, javax.swing.GroupLayout.PREFERRED_SIZE, 90, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap())
         );
         jPanelFiltroLayout.setVerticalGroup(
@@ -207,8 +256,7 @@ public class ifrmCategoria extends javax.swing.JInternalFrame {
                 .addGroup(jPanelFiltroLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel4)
                     .addComponent(txtBuscar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(chkMostrarInactivas)
-                    .addComponent(btnBuscar))
+                    .addComponent(chkMostrarInactivas))
                 .addContainerGap(8, Short.MAX_VALUE))
         );
 
@@ -412,16 +460,12 @@ public class ifrmCategoria extends javax.swing.JInternalFrame {
         limpiarCampos();
     }//GEN-LAST:event_btnLimpiarActionPerformed
 
-    private void btnBuscarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBuscarActionPerformed
-        cargarTabla();
-    }//GEN-LAST:event_btnBuscarActionPerformed
-
     private void txtBuscarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtBuscarActionPerformed
-        cargarTabla();
+        ejecutarBusquedaInmediata();
     }//GEN-LAST:event_txtBuscarActionPerformed
 
     private void chkMostrarInactivasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_chkMostrarInactivasActionPerformed
-        cargarTabla();
+        ejecutarBusquedaInmediata();
     }//GEN-LAST:event_chkMostrarInactivasActionPerformed
 
     private void tblCategoriasMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblCategoriasMouseClicked
@@ -429,7 +473,6 @@ public class ifrmCategoria extends javax.swing.JInternalFrame {
     }//GEN-LAST:event_tblCategoriasMouseClicked
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton btnBuscar;
     private javax.swing.JButton btnCambiarEstado;
     private javax.swing.JButton btnCancelar;
     private javax.swing.JButton btnGuardar;
