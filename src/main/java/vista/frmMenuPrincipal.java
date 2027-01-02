@@ -38,6 +38,8 @@ public class frmMenuPrincipal extends javax.swing.JFrame {
             mnuiEditoriales.setVisible(true);
             mnuiAutores.setVisible(true);
             mnuiCatalogoLibros.setVisible(true);
+            mnuiMantenimientoLibros.setVisible(true);   
+            mnuiControlEjemplares.setVisible(true);     
             sepImportacion.setVisible(true);
             mnuiImportarJson.setVisible(true);
             mnuCirculacion.setVisible(true);
@@ -47,16 +49,19 @@ public class frmMenuPrincipal extends javax.swing.JFrame {
             mnuiEditoriales.setVisible(false);
             mnuiAutores.setVisible(false);
             mnuiCatalogoLibros.setVisible(true);
+            mnuiMantenimientoLibros.setVisible(false);  
+            mnuiControlEjemplares.setVisible(true);    
             sepImportacion.setVisible(false);
             mnuiImportarJson.setVisible(false);
             mnuCirculacion.setVisible(true);
             mnuiProbarBd.setVisible(false);
         } else {
-            // Lector: solo consulta de catalogo
             mnuiCategorias.setVisible(false);
             mnuiEditoriales.setVisible(false);
             mnuiAutores.setVisible(false);
             mnuiCatalogoLibros.setVisible(true);
+            mnuiMantenimientoLibros.setVisible(false);  
+            mnuiControlEjemplares.setVisible(false);   
             sepImportacion.setVisible(false);
             mnuiImportarJson.setVisible(false);
             mnuCirculacion.setVisible(false);
@@ -110,6 +115,8 @@ public class frmMenuPrincipal extends javax.swing.JFrame {
         mnuiEditoriales = new javax.swing.JMenuItem();
         mnuiAutores = new javax.swing.JMenuItem();
         mnuiCatalogoLibros = new javax.swing.JMenuItem();
+        mnuiMantenimientoLibros = new javax.swing.JMenuItem();
+        mnuiControlEjemplares = new javax.swing.JMenuItem();
         sepImportacion = new javax.swing.JPopupMenu.Separator();
         mnuiImportarJson = new javax.swing.JMenuItem();
         mnuCirculacion = new javax.swing.JMenu();
@@ -129,7 +136,7 @@ public class frmMenuPrincipal extends javax.swing.JFrame {
         dpEscritorio.setLayout(dpEscritorioLayout);
         dpEscritorioLayout.setHorizontalGroup(
             dpEscritorioLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 1094, Short.MAX_VALUE)
+            .addGap(0, 980, Short.MAX_VALUE)
         );
         dpEscritorioLayout.setVerticalGroup(
             dpEscritorioLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -149,7 +156,7 @@ public class frmMenuPrincipal extends javax.swing.JFrame {
                 .addContainerGap()
                 .addComponent(lblSesion, javax.swing.GroupLayout.PREFERRED_SIZE, 380, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
-                .addComponent(lblEstadoConexion, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(lblEstadoConexion, javax.swing.GroupLayout.DEFAULT_SIZE, 684, Short.MAX_VALUE)
                 .addContainerGap())
         );
         pnlEstadoLayout.setVerticalGroup(
@@ -179,6 +186,14 @@ public class frmMenuPrincipal extends javax.swing.JFrame {
         mnuiCatalogoLibros.setText("Catálogo de Libros");
         mnuiCatalogoLibros.addActionListener(this::mnuiCatalogoLibrosActionPerformed);
         mnuCatalogo.add(mnuiCatalogoLibros);
+
+        mnuiMantenimientoLibros.setText("Mantenimiento de Libros");
+        mnuiMantenimientoLibros.addActionListener(this::mnuiMantenimientoLibrosActionPerformed);
+        mnuCatalogo.add(mnuiMantenimientoLibros);
+
+        mnuiControlEjemplares.setText("Control de Ejemplares");
+        mnuiControlEjemplares.addActionListener(this::mnuiControlEjemplaresActionPerformed);
+        mnuCatalogo.add(mnuiControlEjemplares);
         mnuCatalogo.add(sepImportacion);
 
         mnuiImportarJson.setText("Importar Libros desde JSON");
@@ -226,8 +241,10 @@ public class frmMenuPrincipal extends javax.swing.JFrame {
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(dpEscritorio)
             .addComponent(pnlEstado, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                .addGap(0, 0, Short.MAX_VALUE)
+                .addComponent(dpEscritorio, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -276,6 +293,14 @@ public class frmMenuPrincipal extends javax.swing.JFrame {
         dispose();
     }//GEN-LAST:event_mnuiSalirActionPerformed
 
+    private void mnuiMantenimientoLibrosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mnuiMantenimientoLibrosActionPerformed
+        abrirVentanaUnica(ifrmMantenimientoLibros.class);
+    }//GEN-LAST:event_mnuiMantenimientoLibrosActionPerformed
+
+    private void mnuiControlEjemplaresActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mnuiControlEjemplaresActionPerformed
+       abrirVentanaUnica(ifrmEjemplares.class);
+    }//GEN-LAST:event_mnuiControlEjemplaresActionPerformed
+
     /**
      * @param args the command line arguments
      */
@@ -300,8 +325,10 @@ public class frmMenuPrincipal extends javax.swing.JFrame {
     private javax.swing.JMenuItem mnuiCatalogoLibros;
     private javax.swing.JMenuItem mnuiCategorias;
     private javax.swing.JMenuItem mnuiCerrarSesion;
+    private javax.swing.JMenuItem mnuiControlEjemplares;
     private javax.swing.JMenuItem mnuiEditoriales;
     private javax.swing.JMenuItem mnuiImportarJson;
+    private javax.swing.JMenuItem mnuiMantenimientoLibros;
     private javax.swing.JMenuItem mnuiMultas;
     private javax.swing.JMenuItem mnuiPrestamos;
     private javax.swing.JMenuItem mnuiProbarBd;
